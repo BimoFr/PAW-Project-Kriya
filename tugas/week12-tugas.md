@@ -1,6 +1,8 @@
 **1. Validasi Input Server-Side**
+
 Masukkan angka dengan nilai yang sangat besar pada field yang menerima angka.
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/cb957fa3-706a-457c-9a94-465956918d17" /><img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/fa53836c-1c6e-40a2-9c75-7bb22d956b23" />*
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/cb957fa3-706a-457c-9a94-465956918d17" /><img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/fa53836c-1c6e-40a2-9c75-7bb22d956b23" />
 <img width="1912" height="1018" alt="image" src="https://github.com/user-attachments/assets/2d1e245d-c51e-4035-8553-d0de19772b74" />
 
 Isi seluruh field kecuali satu field, kemudian lakukan submit.
