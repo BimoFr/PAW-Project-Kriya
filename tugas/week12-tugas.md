@@ -33,7 +33,7 @@ Input <b>tes</b> Kain Batik Tulis pada kolom pencarian diproses sebagai teks pen
 Bandingkan Dua Jenis Output EJS
 <%- p.nama %>
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/4bc809c9-5269-402e-a75b-4df326cc0d1d" />
-localhost:3000 says: 1 muncul karena tag <img src=x onerror=alert(1)> dirender langsung sebagai HTML aktif tanpa escaping.
+localhost:3000 says: 1 muncul karena tag img src=x onerror=alert(1) dirender langsung sebagai HTML aktif tanpa escaping.
 
 <%= p.nama %>
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/f50e7496-9528-4c0c-8219-7e1fc58df82b" />
@@ -48,6 +48,7 @@ Saat payload ' OR '1'='1 dikirimkan pada form Masuk Pengelola, server menolak pe
 Pengujian injeksi tag <script> untuk mencoba membaca cookie sesi pengguna melalui widget Chat AI. Input berhasil dinetralkan dan ditampilkan apa adanya sebagai teks biasa di dalam bubble percakapan tanpa eksekusi kode JavaScript di browser.
 
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/13f2d208-ed61-4bea-9778-2ab9df22d029" />
-Pengujian Cross-Site Scripting (XSS) pada kolom pesan widget Asisten Katalog menggunakan tag gambar dengan atribut event handler onerror. Aplikasi merender input sebagai teks mentah tanpa menyisipkan elemen HTML berbahaya maupun memunculkan popup alert, serta asisten AI tetap merespons secara normal, dan pengujian injeksi payload pada widget Chat AI sekaligus pemeriksaan tab Application → Cookies di DevTools. Payload tampil sebagai teks biasa tanpa mengeksekusi script, dan cookie sesi connect.sid terkonfirmasi memiliki atribut HttpOnly (tercentang) sehingga tidak dapat diakses melalui JavaScript
+Pengujian Cross-Site Scripting (XSS) pada kolom pesan widget Asisten Katalog menggunakan tag gambar dengan atribut event handler onerror. Aplikasi merender input sebagai teks mentah tanpa menyisipkan elemen HTML berbahaya maupun memunculkan popup alert, serta asisten AI tetap merespons secara normal.
 
-
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/7a0b54e2-c874-42fc-bc64-68b3e04bb8bd" />
+Pengujian injeksi payload img src=x onerror=alert('XSS-DOM') pada widget Chat AI sekaligus pemeriksaan tab Application → Cookies di DevTools. Payload tampil sebagai teks biasa tanpa mengeksekusi script, dan cookie sesi connect.sid terkonfirmasi memiliki atribut HttpOnly (tercentang) sehingga tidak dapat diakses melalui JavaScript (document.cookie).
