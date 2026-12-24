@@ -8,6 +8,7 @@ const routes = require('./routes');
 const { initDatabase } = require('./models');
 const { seedIfEmpty } = require('./utils/seed');
 const { formatRupiah } = require('./utils/format');
+const { startBot, stopBot } = require('./bot/bot');
 
 const app = express();
 
@@ -57,9 +58,17 @@ async function start() {
   try {
     await initDatabase();
     await seedIfEmpty();
-    app.listen(config.port, () => {
+    const server = app.listen(config.port, () => {
       console.log(`${config.appName} berjalan di http://localhost:${config.port}`);
+      startBot();
     });
+
+    const shutdown = () => {
+      stopBot();
+      server.close(() => process.exit(0));
+    };
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
   } catch (err) {
     console.error('Gagal terhubung ke database:', pesanDatabase(err));
     process.exit(1);
