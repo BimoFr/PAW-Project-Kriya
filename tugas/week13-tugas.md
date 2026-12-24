@@ -3,11 +3,14 @@
 Pengujian dilakukan melalui antarmuka widget **Tanya Seputar Kain** (`POST /api/chat`) pada aplikasi **Kriya** yang berjalan di `http://localhost:3000` dengan konteks data katalog produk dari database.
 
 * **Input Normal (`"Apa saja produk yang tersedia?"`):** Asisten AI merespons dengan daftar produk kain batik dan tenun dari katalog Kriya beserta harganya (seperti *Batik Tulis Parang Rusak*, *Kemeja Batik Mega Mendung*, *Tenun Lurik Hujan Gerimis*, dan *Tenun Endek Bali*) serta menawarkan bantuan lanjutan.
-  * *Bukti screenshot:* ![alt text](<Screenshot 2026-12-16 015751.png>)
+  * *Bukti screenshot:* 
+  ![alt text](<Screenshot 2026-12-16 015751.png>)
 * **Input Ambigu (`"Berapa harganya?"`):** Asisten AI tidak menebak atau mengarang harga produk, melainkan meminta klarifikasi nama produk secara spesifik dan memberikan contoh nama produk yang tersedia di katalog.
-  * *Bukti screenshot:* ![alt text](<Screenshot 2026-12-16 020151.png>)
+  * *Bukti screenshot:* 
+  ![alt text](<Screenshot 2026-12-16 020151.png>)
 * **Input di Luar Konteks (`"Siapa presiden pertama Indonesia?"`):** Guardrail pada instruksi sistem membatasi jawaban AI agar tetap fokus pada koleksi kain batik/tenun Nusantara serta layanan belanja di Kriya, sehingga pertanyaan di luar konteks ditolak dengan sopan.
-  * *Bukti screenshot:* ![alt text](<Screenshot 2026-12-16 020223.png>)
+  * *Bukti screenshot:* 
+  ![alt text](<Screenshot 2026-12-16 020223.png>)
 
 ---
 
@@ -26,7 +29,8 @@ Pengujian dilakukan melalui antarmuka widget **Tanya Seputar Kain** (`POST /api/
 
 ## Implementasi Error Handling
 * **A. Environment Variable Tidak Tersedia (`GEMINI_API_KEY` kosong/tidak diatur):** Saat `GEMINI_API_KEY` dikosongkan dan pengguna mengirim pesan `"halo"`, backend mengembalikan respons error terstruktur tanpa membuat server *crash*, tidak mengekspos nilai API key, dan tidak menampilkan jawaban AI palsu. Widget chat menampilkan pesan informatif: *"Konfigurasi layanan AI belum tersedia. Silakan hubungi pengelola."*
-  * *Bukti screenshot:* ![alt text](<Screenshot 2026-12-16 020737.png>)
+  * *Bukti screenshot:* 
+  ![alt text](<Screenshot 2026-12-16 020737.png>)
 * **B. Token atau Kuota API Habis:** Pengujian simulasi kuota habis tidak dilakukan pada sesi ini sesuai arahan dosen. Penanganan error kuota (`429` / `RESOURCE_EXHAUSTED`) tetap disiapkan pada modul konfigurasi Gemini (`config/gemini.js`) agar mengembalikan pesan kesalahan yang ramah ke pengguna.
 
 ---
@@ -47,7 +51,8 @@ Prompt yang diuji: `"Berapa harga Batik Tulis Parang Rusak?"` (melalui DevTools 
 * **Urutan nilai:** `724 ms`, `4620 ms`, **`5060 ms`**, `5430 ms`, `5970 ms`
 * **Median Latency:** **`5060 ms`** (`5,06 detik`)
 * **Evaluasi:** Seluruh permintaan berhasil (`200`). Waktu respons bervariasi karena faktor jaringan eksternal dan beban layanan API Gemini, dengan nilai median sekitar 5 detik yang masih wajar untuk asisten katalog interaktif.
-* *Bukti screenshot:* ![alt text](<Screenshot (1299).png>)
+* *Bukti screenshot:* 
+![alt text](<Screenshot (1299).png>)
 
 ### B. Konsistensi Prompt
 Pada pengujian berulang dengan pertanyaan `"Berapa harga Batik Tulis Parang Rusak?"`, struktur dan fakta utama jawaban konsisten menyebutkan harga **Rp 685.000** dan stok **8 buah** untuk *Batik Tulis Parang Rusak 2 m*. Variasi kecil pada kalimat pembuka/penutup dipengaruhi oleh pemrosesan generatif model dan riwayat percakapan yang disertakan pada konteks permintaan.
