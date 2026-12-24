@@ -2,6 +2,11 @@ const fs = require('fs');
 const config = require('../config');
 const { generateGeminiText } = require('../config/gemini');
 const produkModel = require('../models/produkModel');
+const produkService = require('../services/produkService');
+const {
+  kirimNotifikasiPesananBaru,
+  kirimNotifikasiStatusPesanan,
+} = require('../services/pesananService');
 const asyncHandler = require('../utils/asyncHandler');
 const { validasiProduk } = require('../utils/validasiProduk');
 const { sequelize, Pesanan } = require('../models');
@@ -39,7 +44,7 @@ const status = asyncHandler(async (req, res) => {
 // GET /api/produk  (opsional ?kategori=batik|tenun)
 const daftarProduk = asyncHandler(async (req, res) => {
   const k = produkModel.KATEGORI.find((x) => x.toLowerCase() === String(req.query.kategori || '').toLowerCase());
-  res.json(await produkModel.getAll({ kategori: k }));
+  res.json(await produkService.getAllProduk({ kategori: k }));
 });
 
 // GET /api/produk/:id
@@ -140,6 +145,7 @@ const checkout = async (req, res) => {
 
     let totalHarga = 0;
     const itemTercatat = [];
+    const itemNotifikasi = [];
 
     for (const item of keranjang) {
       const qty = parseInt(item.qty, 10);
@@ -168,7 +174,8 @@ const checkout = async (req, res) => {
         });
       }
 
-      await produk.update({ stok: produk.stok - qty }, { transaction: t });
+      const sisaStok = produk.stok - qty;
+      await produk.update({ stok: sisaStok }, { transaction: t });
 
       const subtotal = produk.harga * qty;
       totalHarga += subtotal;
@@ -178,6 +185,12 @@ const checkout = async (req, res) => {
         harga: produk.harga,
         qty,
         subtotal
+      });
+      itemNotifikasi.push({
+        nama: produk.nama,
+        qty,
+        subtotal,
+        sisaStok
       });
     }
 
@@ -196,6 +209,25 @@ const checkout = async (req, res) => {
 
     await t.commit();
 
+    // Kirim notifikasi Telegram setelah transaksi berhasil (non-blocking & fail-safe)
+    try {
+      Promise.resolve(
+        kirimNotifikasiPesananBaru({
+          kodePesanan: pesananBaru.kode_pesanan,
+          namaPembeli: pesananBaru.nama_pembeli,
+          whatsapp: pesananBaru.whatsapp,
+          alamat: pesananBaru.alamat,
+          items: itemNotifikasi,
+          totalHarga: pesananBaru.total_harga,
+          status: pesananBaru.status,
+        })
+      ).catch((tgErr) => {
+        console.error('[Telegram] Gagal mengirim notifikasi checkout:', tgErr.message);
+      });
+    } catch (tgErr) {
+      console.error('[Telegram] Error sinkron saat memicu notifikasi checkout:', tgErr.message);
+    }
+
     return res.status(201).json({
       status: 'success',
       message: 'Pesanan berhasil dicatat dan stok telah diperbarui.',
@@ -206,7 +238,9 @@ const checkout = async (req, res) => {
       }
     });
   } catch (err) {
-    await t.rollback();
+    if (!t.finished) {
+      await t.rollback();
+    }
     hapusFileGagal(req.file);
     console.error('Error checkout:', err);
     return res.status(500).json({ error: 'Terjadi kesalahan saat memproses pesanan.' });
@@ -229,7 +263,25 @@ const ubahStatusPesanan = async (req, res) => {
       return res.status(404).json({ error: 'Pesanan tidak ditemukan.' });
     }
 
+    const statusLama = pesanan.status;
     await pesanan.update({ status });
+
+    // Kirim notifikasi Telegram saat status pesanan berubah (non-blocking & fail-safe)
+    try {
+      Promise.resolve(
+        kirimNotifikasiStatusPesanan({
+          kodePesanan: pesanan.kode_pesanan,
+          namaPembeli: pesanan.nama_pembeli,
+          statusLama,
+          statusBaru: status,
+        })
+      ).catch((tgErr) => {
+        console.error('[Telegram] Gagal mengirim notifikasi status pesanan:', tgErr.message);
+      });
+    } catch (tgErr) {
+      console.error('[Telegram] Error sinkron saat memicu notifikasi status pesanan:', tgErr.message);
+    }
+
     return res.json({ status: 'success', data: pesanan });
   } catch (err) {
     console.error('Error ubahStatusPesanan:', err);
@@ -253,7 +305,7 @@ const chatAsisten = async (req, res) => {
       return res.status(400).json({ error: 'Pesan maksimal 350 karakter.' });
     }
 
-    const semuaProduk = await produkModel.getAll();
+    const semuaProduk = await produkService.getAllProduk();
     const daftarKatalogTeks = semuaProduk.length
       ? semuaProduk.map((p) =>
           `- ${p.nama} (${p.kategori}) | Harga: Rp ${Number(p.harga).toLocaleString('id-ID')} | Stok: ${p.stok > 0 ? p.stok + ' tersedia' : 'HABIS'} | Keterangan: ${p.deskripsi || '-'}`
